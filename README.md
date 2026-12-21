@@ -1,46 +1,82 @@
-# Getting Started with Create React App
+# Destination Search
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+An accessible autocomplete search for travel destinations, built with React, TypeScript, Tailwind CSS and shadcn-style components. Type a place, pick it from the suggestions, and see its details along with the 5 nearest destinations, which you can click to jump straight to them.
 
-## Available Scripts
+**Live demo:** [search-destinations.vercel.app](https://search-destinations.vercel.app)
 
-In the project directory, you can run:
+## Features
 
-### `npm start`
+- **Autocomplete combobox:** search by destination name, case-insensitive
+- **Debounced input:** requests wait for a 300 ms pause in typing, so the app doesn't fetch on every keystroke
+- **Keyboard navigation:** ↑ / ↓ to move through suggestions, Enter to select, Esc to close. The active option scrolls into view, and the input has `aria-expanded`, `aria-autocomplete` and `aria-controls` attributes
+- **Loading, empty and error states:** a loading indicator during the simulated 2-second request, "Destination not found" when nothing matches, and a forced error when you type `fail`, to show error handling
+- **Destination details:** description, country, climate and currency
+- **Nearest destinations:** the 5 closest places by real distance in km, calculated with the Haversine formula. Each one is clickable
+- **Performance:** components wrapped in `React.memo` to avoid needless re-renders
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+## How it works
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+```
+User types ─► useDebounce (300 ms) ─► fake API (/Data.json, 2 s simulated delay)
+                                          │
+                     ┌────────────────────┴───────────────────┐
+                 matches                                 no match / "fail"
+                     │                                         │
+           DestinationList (keyboard nav)               error message
+                     │ select
+           DestinationDetails ─► findTop5NearestDestinations (Haversine)
+```
 
-### `npm test`
+## Tech stack
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+| Area | Choice |
+| --- | --- |
+| UI library | React 18 |
+| Language | TypeScript |
+| Styling | Tailwind CSS, `tailwind-merge`, `class-variance-authority` |
+| UI primitives | Radix UI (Label, Slot) in shadcn-style components |
+| Icons | Lucide |
+| Tooling | Create React App (`react-scripts`) |
+| Hosting | Vercel |
 
-### `npm run build`
+## Project structure
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```
+public/
+  Data.json                    # Destination dataset (name, country, climate, currency, coordinates)
+src/
+  api/fake-api.ts              # Fetches and filters destinations, simulates errors
+  components/
+    Combobox/                  # Search input, debounce, keyboard handling
+    DestinationList/           # Suggestions dropdown
+    DestinationDetails/        # Selected destination panel
+    DestinationInfo/           # Details and the nearest-destinations list
+    ui/                        # Input, Label, and other primitives
+  utils/
+    findNearestDestinations.ts # Haversine distance and top-5 sort
+    cn.ts                      # Tailwind class merge helper
+  types/                       # Destination and component prop types
+  App.tsx
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Getting started
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+Requirements: Node.js 18 or newer.
 
-### `npm run eject`
+```bash
+npm install
+npm start        # http://localhost:3000
+```
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+| Script | What it does |
+| --- | --- |
+| `npm start` | Starts the dev server |
+| `npm run build` | Builds for production into `build/` |
+| `npm test` | Runs tests in watch mode |
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## Roadmap
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
-
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
+- [ ] Replace the local JSON file with a real places API
+- [ ] Show destinations and their nearest neighbours on a map
+- [ ] Unit tests for the Haversine helper and keyboard navigation
+- [ ] Migrate from Create React App to Vite
