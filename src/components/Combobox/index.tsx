@@ -51,6 +51,13 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
   const debouncedQuery = useDebounce({ value: searchInput, delay: 300 });
   const [isTyping, setIsTyping] = useState(false);
 
+  // Read through a ref so that picking a destination does not re-run the search
+  // effect before the debounced query catches up, which would reopen the list.
+  const destinationNameRef = useRef(destination.name);
+  useEffect(() => {
+    destinationNameRef.current = destination.name;
+  }, [destination.name]);
+
   useEffect(() => {
     let loadingTimeout: ReturnType<typeof setTimeout>;
     setIsOpen(true);
@@ -73,7 +80,7 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
       }
     };
 
-    if (debouncedQuery !== destination.name) {
+    if (debouncedQuery !== destinationNameRef.current) {
       loadingTimeout = setTimeout(() => {
         fetchDestinations();
       }, 2000);
